@@ -1,0 +1,70 @@
+{
+  "version": "hb.config.v1",
+  "mode": "frontend",
+  "frontends": [
+    {
+      "kind": "feishu",
+      "options": {
+        "id": "feishu-example",
+        "app_id": "app-example",
+        "bot_open_id": "bot-example",
+        "secret_file": "/secrets/feishu-app-secret",
+        "state_dir": "/state/frontend",
+        "endpoint": "http://node:8080",
+        "token_file": "/secrets/frontend-token",
+        "routes": [
+          {
+            "origin": {
+              "frontend": "feishu-example",
+              "platform": "feishu",
+              "app": "app-example",
+              "tenant": "tenant-example",
+              "kind": "group",
+              "chat": "chat-example",
+              "thread": "thread-example",
+              "actor": "user-example"
+            },
+            "target": {
+              "node": "node-example",
+              "provider": "dsh-example",
+              "capability": "agent.dsh.turn.v1"
+            },
+            "workspace": "project-example",
+            "session": "session-example",
+            "continuous": true
+          }
+        ],
+        "collaboration": {
+          "listen": "0.0.0.0:8081",
+          "token_file": "/secrets/agent-delegation-token",
+          "allow_insecure_http": true,
+          "timeout_seconds": 120,
+          "max_calls_per_parent": 4,
+          "peers": [
+            {
+              "id": "research",
+              "description": "Host-configured research peer",
+              "subject": {
+                "kind": "bot",
+                "namespace": "40812966dc6d62177eec9a485540b4da9f00b70ec9dce76936a84ae7b702c477",
+                "id": "peer-example"
+              },
+              "origins": [
+                {
+                  "frontend": "feishu-example",
+                  "platform": "feishu",
+                  "app": "app-example",
+                  "tenant": "tenant-example",
+                  "kind": "group",
+                  "chat": "chat-example",
+                  "thread": "thread-example",
+                  "actor": "user-example"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

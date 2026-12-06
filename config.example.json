@@ -1,0 +1,27 @@
+{
+  "stateDir": "/absolute/path/to/private-harness-bridge-state",
+  "appId": "fake-app-replace-in-private-config",
+  "botOpenId": "fake-bot-replace-in-private-config",
+  "workspaces": {
+    "demo": "/absolute/path/to/approved-workspace"
+  },
+  "defaultModel": {
+    "provider": "deepseek-official",
+    "model": "REPLACE_WITH_ADVERTISED_MODEL_ID"
+  },
+  "windows": [
+    {
+      "window": {
+        "platform": "feishu",
+        "app": "fake-app-replace-in-private-config",
+        "tenant": "fake-tenant-replace-in-private-config",
+        "chat": "fake-chat-replace-in-private-config",
+        "kind": "p2p",
+        "topic": null
+      },
+      "workspace": "demo",
+      "users": ["fake-user-replace-in-private-config"],
+      "continuous": false
+    }
+  ]
+}

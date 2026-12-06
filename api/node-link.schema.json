@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HB node link hb.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "type"
+  ],
+  "properties": {
+    "version": {
+      "const": "hb.v1"
+    },
+    "type": {
+      "type": "string"
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "node": {
+      "$ref": "openapi.json#/components/schemas/Node"
+    },
+    "task": {
+      "$ref": "openapi.json#/components/schemas/Task"
+    },
+    "event": {
+      "$ref": "openapi.json#/components/schemas/Event"
+    },
+    "control": {
+      "$ref": "openapi.json#/components/schemas/ControlReceipt"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "type": {
+          "const": "hello"
+        }
+      },
+      "required": [
+        "node"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "welcome"
+        }
+      },
+      "required": [
+        "node",
+        "epoch"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "assignment"
+        }
+      },
+      "required": [
+        "task",
+        "epoch"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "control"
+        }
+      },
+      "required": [
+        "task",
+        "control",
+        "epoch"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "event"
+        }
+      },
+      "required": [
+        "event",
+        "epoch"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "control_ack"
+        }
+      },
+      "required": [
+        "control",
+        "epoch"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "event_stored"
+        }
+      },
+      "required": [
+        "event"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "control_stored"
+        }
+      },
+      "required": [
+        "control"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "heartbeat"
+        }
+      },
+      "required": [
+        "epoch"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "heartbeat_stored"
+        }
+      },
+      "required": [
+        "epoch"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+# Optional bot management: no public ports, privileged mode or Docker socket.
+# Set node config access_file=/managed-access/access.json and add bot-manager
+# to the chosen DSH provider's tools. All host dirs are private UID 1000 data.
+services:
+  node:
+    volumes:
+      - ./secrets/botfather-token:/secrets/botfather-token:ro
+      - ./state/bot-access:/managed-access:ro
+  botfather:
+    image: ${HB_IMAGE:?set a built, versioned runtime image}
+    command: ["-config", "/config/botfather.json"]
+    environment:
+      TZ: ":/etc/localtime"
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    depends_on:
+      node:
+        condition: service_healthy
+    volumes:
+      - ./config/botfather.json:/config/botfather.json:ro
+      - /etc/localtime:/etc/localtime:ro
+      - ./secrets/botfather-token:/secrets/botfather-token:ro
+      - ./secrets/frontend-token:/secrets/frontend-token:ro
+      - ./state/botfather:/state/botfather
+      - ./state/bot-access:/managed-access
+    tmpfs:
+      - /tmp:rw,nosuid,noexec,size=32m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "-e", "const t=require('fs').readFileSync('/secrets/botfather-token','utf8').trim();fetch('http://127.0.0.1:8082/healthz',{headers:{Authorization:'Bearer '+t}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 3

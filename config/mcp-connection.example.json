@@ -1,0 +1,7 @@
+{
+  "url": "https://mcp.example.invalid/REPLACE_WITH_YOUR_PRIVATE_ENDPOINT",
+  "identity": "user",
+  "tenant": "tenant-example",
+  "actor": "user-example",
+  "headers": {}
+}

@@ -1,0 +1,51 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18.6-bookworm
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 1.26.2
+          cache: true
+      - run: go mod download
+      - run: go vet ./...
+      - name: Test contracts and cluster runtime
+        shell: bash
+        run: |
+          umask 077
+          printf '%s' 'postgresql://postgres@127.0.0.1:5432/postgres?sslmode=disable' > "$RUNNER_TEMP/hb-pg-dsn"
+          HB_TEST_POSTGRES_DSN_FILE="$RUNNER_TEMP/hb-pg-dsn" go test -race ./...
+      - run: go build ./cmd/hb
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.14.1
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run check
+      - run: npm test
+# No CI notification target or credentials are configured. Do not fall back to other channels.

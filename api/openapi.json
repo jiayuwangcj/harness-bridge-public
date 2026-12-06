@@ -1,0 +1,1672 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Harness Bridge task API",
+    "version": "hb.v1",
+    "description": "Transport-independent multi-frontend, multi-node, multi-provider framework. HTTP 202 means durable acceptance only. Provider and frontend adapters compose through ports and require explicit private configuration."
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Process liveness, not model readiness",
+        "responses": {
+          "200": {
+            "description": "Process is alive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "protocol"
+                  ],
+                  "properties": {
+                    "protocol": {
+                      "const": "hb.v1"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tasks": {
+      "post": {
+        "summary": "Durably submit or deduplicate a task",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Durably submit or deduplicate a task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid_request; 403 forbidden; 404 not_found; 409 conflict; 422 unsupported; 503 unavailable; 500 internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tasks/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Query an owned or delegated task",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Query an owned or delegated task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid_request; 403 forbidden; 404 not_found; 409 conflict; 422 unsupported; 503 unavailable; 500 internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tasks/{id}/controls": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Durably queue a control without waiting for execution",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Control"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Durably queue a control without waiting for execution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlReceipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid_request; 403 forbidden; 404 not_found; 409 conflict; 422 unsupported; 503 unavailable; 500 internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tasks/{id}/events": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "after",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read at most 1000 ordered events after sequence",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read at most 1000 ordered events after sequence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Event"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid_request; 403 forbidden; 404 not_found; 409 conflict; 422 unsupported; 503 unavailable; 500 internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/deliveries": {
+      "get": {
+        "summary": "Read at most 1000 unacknowledged results for this authenticated frontend",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read at most 1000 unacknowledged results for this authenticated frontend",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Delivery"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid_request; 403 forbidden; 404 not_found; 409 conflict; 422 unsupported; 503 unavailable; 500 internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/deliveries/{id}/ack": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Confirm actual frontend delivery without rerunning execution",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirm actual frontend delivery without rerunning execution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "acked"
+                  ],
+                  "properties": {
+                    "acked": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid_request; 403 forbidden; 404 not_found; 409 conflict; 422 unsupported; 503 unavailable; 500 internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/nodes/connect": {
+      "get": {
+        "summary": "Hub-only WebSocket upgrade for authenticated node identities",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "WebSocket accepted; hello/welcome handshake must follow. See node-link.schema.json."
+          },
+          "403": {
+            "description": "Missing or invalid node credential"
+          }
+        }
+      }
+    },
+    "/v1/agent": {
+      "post": {
+        "summary": "Authenticated source-bound agent management, independent of inference queue",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentOperation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Management response; mutation confirmation remains distinct from execution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cluster/status": {
+      "post": {
+        "summary": "Explicitly authorized read-only cluster snapshot; unavailable in direct mode",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClusterOperation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One read-only coordinator snapshot; contains task metadata only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClusterSnapshot"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or active root task proof denied"
+          },
+          "422": {
+            "description": "Cluster inspection not enabled"
+          },
+          "500": {
+            "description": "Snapshot unavailable; does not prove idle"
+          }
+        }
+      }
+    },
+    "/v1/artifacts": {
+      "post": {
+        "summary": "Archive a scoped task artifact, refresh its signed link or permanently revoke it; never execute a model",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArtifactPublication"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Durable byte offset, complete digest acknowledgement and optional signed link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactPublicationStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid; 403 forbidden; 404 gateway disabled/task absent; 409 conflict; 503 unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Origin": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "frontend",
+          "platform",
+          "app",
+          "tenant",
+          "chat",
+          "actor",
+          "kind"
+        ],
+        "properties": {
+          "frontend": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "app": {
+            "type": "string"
+          },
+          "tenant": {
+            "type": "string"
+          },
+          "chat": {
+            "type": "string"
+          },
+          "thread": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "Explicit conversation kind, e.g. group or direct."
+          }
+        }
+      },
+      "Target": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node",
+          "provider",
+          "capability"
+        ],
+        "properties": {
+          "node": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "capability": {
+            "type": "string"
+          }
+        }
+      },
+      "Resource": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "units"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "units": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "Request": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "request_id",
+          "origin",
+          "target",
+          "workspace",
+          "input"
+        ],
+        "properties": {
+          "version": {
+            "const": "hb.v1"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Origin"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Target"
+          },
+          "workspace": {
+            "type": "string"
+          },
+          "session": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "string"
+          },
+          "input": {
+            "description": "Provider-specific JSON; validated by the provider."
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Resource"
+            }
+          },
+          "workspace_path": {
+            "type": "string",
+            "description": "Explicit canonical execution path; must match the selected node workspace. Required when the capability declares requires_workspace_path."
+          },
+          "context": {
+            "$ref": "#/components/schemas/ContextRef",
+            "description": "Optional immutable, verified raw history archive. Freeze before task admission; source scope and destination scope remain distinct. Requires upgraded Hub and receiving node."
+          }
+        }
+      },
+      "State": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "dispatching",
+          "accepted",
+          "running",
+          "succeeded",
+          "failed",
+          "cancelled",
+          "unknown"
+        ]
+      },
+      "Result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "output_source": {
+            "type": "string",
+            "enum": [
+              "",
+              "model",
+              "system"
+            ],
+            "description": "Adapter-declared authorship of output text; absent or empty means unspecified legacy provenance."
+          },
+          "output": {},
+          "native_session": {
+            "type": "string"
+          },
+          "native_run": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "usage": {},
+          "error_code": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "progress": {
+            "type": "string"
+          }
+        }
+      },
+      "Task": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "attempt",
+          "owner",
+          "submitter",
+          "order",
+          "request",
+          "claims",
+          "depth",
+          "state",
+          "sequence",
+          "created"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "attempt": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "submitter": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "request": {
+            "$ref": "#/components/schemas/Request"
+          },
+          "claims": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Resource"
+            }
+          },
+          "session_key": {
+            "type": "string"
+          },
+          "depth": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "sequence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "result": {
+            "$ref": "#/components/schemas/Result"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Control": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "Only kinds advertised by the target capability are accepted."
+          },
+          "payload": {}
+        }
+      },
+      "ControlReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "control",
+          "task_id",
+          "attempt",
+          "status"
+        ],
+        "properties": {
+          "control": {
+            "$ref": "#/components/schemas/Control"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "attempt": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "pending",
+              "submitted",
+              "rejected",
+              "unknown"
+            ]
+          },
+          "error_code": {
+            "type": "string"
+          }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "attempt",
+          "sequence",
+          "state"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "attempt": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "result": {
+            "$ref": "#/components/schemas/Result"
+          }
+        }
+      },
+      "Delivery": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "task_id",
+          "origin",
+          "state",
+          "order"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Origin"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "result": {
+            "$ref": "#/components/schemas/Result"
+          },
+          "order": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Capability": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "input_schema"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "controls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "input_schema": {},
+          "resources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Resource"
+            },
+            "description": "Provider-required minimum reservations; cannot be omitted by the caller."
+          },
+          "requires_workspace_path": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Provider": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "capabilities"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/Capability"
+            }
+          },
+          "management": {
+            "type": "string",
+            "description": "Optional management protocol; empty means unsupported."
+          }
+        }
+      },
+      "Workspace": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "resource"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "resource": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "description": "Node-resolved canonical execution path."
+          }
+        }
+      },
+      "Pool": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "capacity"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "Node": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "incarnation",
+          "epoch",
+          "slots",
+          "providers",
+          "workspaces",
+          "seen"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "incarnation": {
+            "type": "string"
+          },
+          "epoch": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "slots": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Provider"
+            }
+          },
+          "workspaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Workspace"
+            }
+          },
+          "pools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Pool"
+            }
+          },
+          "seen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "management": {
+            "type": "string"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "AgentOperation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "id",
+          "origin",
+          "target",
+          "workspace",
+          "session",
+          "action"
+        ],
+        "properties": {
+          "version": {
+            "const": "hb.agent.v1"
+          },
+          "id": {
+            "type": "string"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Origin"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Target"
+          },
+          "workspace": {
+            "type": "string"
+          },
+          "session": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "description": "Optional management actions include session_candidates, session_select, context_info, context, context_import and tasks_page. Context actions use stable operation IDs and complete Origin/target/workspace/session authorization. Unsupported providers reject them. See context-v1.md. Optional plugins action manages source-isolated native extensions (see docs/DSH_PLUGINS.md); install acknowledgement means durable dispatch, not installed or loaded. Node-level artifacts/artifact_read expose immutable scoped output files without inference; see artifact-v1.md."
+          },
+          "arguments": {}
+        }
+      },
+      "AgentResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "data"
+        ],
+        "properties": {
+          "version": {
+            "const": "hb.agent.v1"
+          },
+          "data": {}
+        }
+      },
+      "SessionCandidate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "choice",
+          "title",
+          "updated_at",
+          "source",
+          "owned"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "choice": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "integer"
+          },
+          "source": {
+            "type": "string"
+          },
+          "owned": {
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SessionCandidates": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "current",
+          "external"
+        ],
+        "properties": {
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SessionCandidate"
+            }
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "external": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ClusterOperation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "id",
+          "origin"
+        ],
+        "properties": {
+          "version": {
+            "const": "hb.cluster.v1"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Origin"
+          },
+          "parent": {
+            "type": "string"
+          },
+          "attempt": {
+            "type": "string"
+          }
+        }
+      },
+      "ClusterSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "const": "hb.cluster.v1"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "taken_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "heartbeat_window_seconds": {
+            "const": 20
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClusterNode"
+            }
+          },
+          "pools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClusterPool"
+            }
+          },
+          "frontends": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClusterFrontend"
+            }
+          },
+          "tasks": {
+            "$ref": "#/components/schemas/ClusterTaskCounts"
+          },
+          "active": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClusterTask"
+            },
+            "maxItems": 100
+          },
+          "active_truncated": {
+            "type": "boolean"
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClusterTask"
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "version",
+          "revision",
+          "taken_at",
+          "heartbeat_window_seconds",
+          "nodes",
+          "pools",
+          "frontends",
+          "tasks",
+          "active",
+          "active_truncated",
+          "recent"
+        ]
+      },
+      "ClusterTaskCounts": {
+        "type": "object",
+        "propertyNames": {
+          "$ref": "#/components/schemas/State"
+        },
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "ClusterProvider": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "capabilities"
+        ]
+      },
+      "ClusterNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "last_heartbeat": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "heartbeat_fresh": {
+            "type": "boolean"
+          },
+          "slots": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClusterProvider"
+            }
+          },
+          "workspaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Workspace"
+            }
+          },
+          "tasks": {
+            "$ref": "#/components/schemas/ClusterTaskCounts"
+          }
+        },
+        "required": [
+          "id",
+          "epoch",
+          "last_heartbeat",
+          "heartbeat_fresh",
+          "slots",
+          "providers",
+          "workspaces",
+          "tasks"
+        ]
+      },
+      "ClusterClaim": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "task": {
+            "type": "string"
+          },
+          "units": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "task",
+          "units"
+        ]
+      },
+      "ClusterPool": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "node",
+              "workspace",
+              "resource"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "used": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "claims": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClusterClaim"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "capacity",
+          "used",
+          "claims"
+        ]
+      },
+      "ClusterTask": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "frontend": {
+            "type": "string"
+          },
+          "node": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "frontend",
+          "node",
+          "provider",
+          "workspace",
+          "state",
+          "created"
+        ]
+      },
+      "ClusterFrontend": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tasks": {
+            "$ref": "#/components/schemas/ClusterTaskCounts"
+          },
+          "pending_deliveries": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "tasks",
+          "pending_deliveries"
+        ]
+      },
+      "ContextRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{64}$"
+          }
+        }
+      },
+      "ContextPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "id",
+          "digest",
+          "format",
+          "workspace",
+          "path",
+          "offset",
+          "total",
+          "data",
+          "complete"
+        ],
+        "properties": {
+          "version": {
+            "const": "hb.context.v1"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{64}$"
+          },
+          "format": {
+            "type": "string",
+            "minLength": 1
+          },
+          "workspace": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 33554432
+          },
+          "data": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "contentEncoding": "base64",
+            "maxLength": 43692
+          },
+          "complete": {
+            "type": "boolean"
+          }
+        },
+        "description": "32 KiB raw-byte transfer pages, SHA-256 over the full UTF-8 JSONL. Source complete means immutable archive is complete, not final page; advance offset by decoded data length until total. Import acknowledgements advance offset to accepted bytes."
+      },
+      "TaskPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "tasks",
+          "next",
+          "until",
+          "complete"
+        ],
+        "properties": {
+          "version": {
+            "const": "hb.agent.v1"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Task"
+            }
+          },
+          "next": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "until": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "complete": {
+            "type": "boolean"
+          }
+        },
+        "description": "Exact Origin, target, workspace and logical session task receipts, in ordinal order. Start after=0/until=0, then preserve returned until and advance after=next until complete. Empty pages can advance past other origins."
+      },
+      "Artifact": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "const": "hb.artifact.v1"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "media_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 268435456
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "version",
+          "id",
+          "name",
+          "media_type",
+          "size",
+          "sha256"
+        ]
+      },
+      "ArtifactManifest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "const": "hb.artifact.v1"
+          },
+          "task": {
+            "type": "string"
+          },
+          "attempt": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "artifacts": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "$ref": "#/components/schemas/Artifact"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "task",
+          "attempt",
+          "text",
+          "artifacts"
+        ]
+      },
+      "ArtifactPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "const": "hb.artifact.v1"
+          },
+          "artifact": {
+            "$ref": "#/components/schemas/Artifact"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "data": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "description": "At most 65536 decoded bytes."
+          }
+        },
+        "required": [
+          "version",
+          "artifact",
+          "offset"
+        ]
+      },
+      "ArtifactPublication": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "const": "hb.artifact.v1"
+          },
+          "task": {
+            "type": "string"
+          },
+          "attempt": {
+            "type": "string"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Origin"
+          },
+          "action": {
+            "enum": [
+              "import",
+              "link",
+              "revoke"
+            ]
+          },
+          "page": {
+            "$ref": "#/components/schemas/ArtifactPage"
+          }
+        },
+        "required": [
+          "version",
+          "task",
+          "attempt",
+          "origin",
+          "action",
+          "page"
+        ]
+      },
+      "ArtifactPublicationStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "const": "hb.artifact.v1"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expires": {
+            "type": "integer"
+          },
+          "revoked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "id",
+          "offset",
+          "complete"
+        ]
+      }
+    }
+  }
+}

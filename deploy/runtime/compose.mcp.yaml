@@ -1,0 +1,11 @@
+# Optional override: use only after the private MCP connection and node tool
+# grant are configured. Keep the default standalone deployment independent.
+services:
+  node:
+    volumes:
+      - type: bind
+        source: ./config/feishu-mcp-connection.json
+        target: /config/feishu-mcp-connection.json
+        read_only: true
+        bind:
+          create_host_path: false

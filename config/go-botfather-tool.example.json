@@ -1,0 +1,9 @@
+{
+  "kind": "bot-manager",
+  "options": {
+    "endpoint": "http://botfather:8082",
+    "token_file": "/secrets/botfather-token",
+    "allow_insecure_http": true,
+    "origins": [{"frontend":"feishu-example","platform":"feishu","app":"app-example","tenant":"tenant-example","kind":"p2p","chat":"chat-example","actor":"user-example"}]
+  }
+}

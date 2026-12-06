@@ -1,0 +1,35 @@
+{
+  "socket": "/run/hb-authorization/node.sock",
+  "state_dir": "/home/hb-authorizer/service/harness-bridge/authorization",
+  "agent_uid": 1200,
+  "agent_gid": 1200,
+  "endpoint": "https://bridge.internal.example:18080",
+  "ca_file": "/home/hb-authorizer/.config/harness-bridge/hub-ca.pem",
+  "token_file": "/home/hb-authorizer/.config/harness-bridge/frontend-token",
+  "scope": {
+    "origin": {
+      "frontend": "feishu-demo",
+      "platform": "feishu",
+      "app": "app-demo",
+      "tenant": "tenant-demo",
+      "kind": "group",
+      "chat": "group-demo",
+      "actor": "operator-demo"
+    },
+    "workspace": "demo",
+    "path": "/work/demo",
+    "node": "worker-example"
+  },
+  "actions": {
+    "service-status": {
+      "kind": "sudo",
+      "program": "/usr/bin/systemctl",
+      "args": ["is-active", "example.service"]
+    },
+    "bitwarden-verify": {
+      "kind": "bitwarden",
+      "program": "/opt/bitwarden/bin/bw",
+      "vault": "/home/hb-authorizer/.local/share/bitwarden-hb"
+    }
+  }
+}

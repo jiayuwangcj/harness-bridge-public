@@ -1,0 +1,45 @@
+{
+  "version": "hb.config.v1",
+  "mode": "node",
+  "state_dir": "/absolute/user/service/harness-bridge/worker-example/state/node",
+  "hub": {
+    "url": "https://hub.example.invalid:18080",
+    "token_file": "/absolute/private/node-token",
+    "ca_file": "/absolute/private/hub-ca.pem"
+  },
+  "node": {
+    "id": "worker-example-example",
+    "slots": 1,
+    "workspaces": [
+      {
+        "id": "assistant",
+        "path": "/absolute/authorized/workspace",
+        "resource": "worker-example-worktree-example"
+      }
+    ],
+    "pools": [
+      {
+        "id": "codex-account-example",
+        "capacity": 1
+      }
+    ],
+    "providers": [
+      {
+        "kind": "codex",
+        "options": {
+          "id": "codex-example",
+          "binary": "/absolute/user/bin/codex",
+          "state_dir": "/absolute/user/service/harness-bridge/worker-example/state/codex",
+          "sandbox": "danger-full-access",
+          "timeout_seconds": 86400,
+          "resources": [
+            {
+              "id": "codex-account-example",
+              "units": 1
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

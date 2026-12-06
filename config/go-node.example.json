@@ -1,0 +1,9 @@
+{
+  "version":"hb.config.v1", "mode":"node", "state_dir":"/absolute/private/hb-node",
+  "hub":{"url":"https://hub.example.invalid","token_file":"/absolute/private/node-token"},
+  "node":{
+    "id":"worker-example", "slots":2,
+    "workspaces":[{"id":"project-example","path":"/absolute/authorized/workspace","resource":"canonical-worktree-example"}],
+    "providers":[{"kind":"echo","options":{"id":"echo-example"}}]
+  }
+}

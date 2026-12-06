@@ -1,0 +1,60 @@
+name: harness-bridge
+services:
+  node:
+    image: ${HB_IMAGE:?set a built, versioned runtime image}
+    command: ["-config", "/config/node.json"]
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 10s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    volumes:
+      - ./config/node.json:/config/node.json:ro
+      - ./secrets/deepseek-api-key:/secrets/deepseek-api-key:ro
+      - ./config/feishu-cli-account.json:/config/feishu-cli-account.json:ro
+      - ./secrets/feishu-app-secret:/secrets/feishu-app-secret:ro
+      - ./state/node:/state/node
+      - ./state/dsh:/state/dsh
+      - ./state/feishu-cli:/state/feishu-cli
+      - ./workspaces/assistant:/workspaces/assistant
+    tmpfs:
+      - /tmp:rw,nosuid,noexec,size=128m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+  frontend:
+    image: ${HB_IMAGE:?set a built, versioned runtime image}
+    command: ["-config", "/config/feishu.json"]
+    environment:
+      TZ: ":/etc/localtime"
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 10s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    depends_on:
+      node:
+        condition: service_healthy
+    volumes:
+      - ./config/feishu.json:/config/feishu.json:ro
+      - /etc/localtime:/etc/localtime:ro
+      - ./secrets/feishu-app-secret:/secrets/feishu-app-secret:ro
+      - ./secrets/frontend-token:/secrets/frontend-token:ro
+      - ./state/frontend:/state/frontend
+    tmpfs:
+      - /tmp:rw,nosuid,noexec,size=32m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "-e", "try{const s=JSON.parse(require('fs').readFileSync('/state/frontend/connection.json'));process.exit(s.state==='connected'?0:1)}catch{process.exit(1)}"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3

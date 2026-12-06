@@ -1,0 +1,24 @@
+{
+  "version": "hb.config.v1",
+  "mode": "frontend",
+  "state_dir": "/state/botfather",
+  "frontends": [{
+    "kind": "feishu-botfather",
+    "options": {
+      "id": "botfather-example",
+      "state_dir": "/state/botfather",
+      "access_file": "/managed-access/access.json",
+      "listen": "0.0.0.0:8082",
+      "allow_insecure_http": true,
+      "token_file": "/secrets/botfather-token",
+      "endpoint": "http://node:8080",
+      "frontend_token_file": "/secrets/frontend-token",
+      "max_bots": 16,
+      "owners": [{
+        "origin": {"frontend":"feishu-example","platform":"feishu","app":"app-example","tenant":"tenant-example","kind":"p2p","chat":"chat-example","actor":"user-example"},
+        "target": {"node":"linux-node-example","provider":"deepseek-official","capability":"agent.dsh.turn.v1"},
+        "workspace": "assistant"
+      }]
+    }
+  }]
+}

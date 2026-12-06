@@ -1,0 +1,38 @@
+{
+  "version": "hb.config.v1",
+  "mode": "hub",
+  "listen": "127.0.0.1:8080",
+  "database_dsn_file": "/absolute/private/postgres-dsn",
+  "credentials": [
+    {
+      "id": "frontend-example",
+      "role": "frontend",
+      "token": "REPLACE_WITH_FRONTEND_TOKEN_AT_LEAST_32_CHARACTERS"
+    },
+    {
+      "id": "worker-example",
+      "role": "node",
+      "token": "REPLACE_WITH_NODE_TOKEN_AT_LEAST_32_CHARACTERS"
+    }
+  ],
+  "grants": [
+    {
+      "subject": "frontend-example",
+      "origin": {
+        "frontend": "frontend-example",
+        "platform": "example",
+        "app": "app-example",
+        "tenant": "tenant-example",
+        "chat": "chat-example",
+        "actor": "user-example",
+        "kind": "group"
+      },
+      "target": {
+        "node": "worker-example",
+        "provider": "echo-example",
+        "capability": "demo.echo.v1"
+      },
+      "workspace": "project-example"
+    }
+  ]
+}

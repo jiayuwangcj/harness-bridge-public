@@ -1,0 +1,16 @@
+{
+  "kind": "codex",
+  "options": {
+    "id": "codex-example",
+    "binary": "/absolute/user/bin/codex",
+    "state_dir": "/absolute/private/hb/codex",
+    "sandbox": "danger-full-access",
+    "timeout_seconds": 86400,
+    "resources": [
+      {
+        "id": "codex-account-example",
+        "units": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+# Optional source-bound card gateway, on the private Compose network only.
+# Add config/go-conversation-cards.example.json to the provider tools and set
+# frontend options.cards={listen:"0.0.0.0:8083",token_file:
+# "/secrets/conversation-card-token",allow_insecure_http:true}.
+# Generate an independent private token; do not reuse the frontend/node token.
+services:
+  node:
+    volumes:
+      - ./secrets/conversation-card-token:/secrets/conversation-card-token:ro
+  frontend:
+    volumes:
+      - ./secrets/conversation-card-token:/secrets/conversation-card-token:ro

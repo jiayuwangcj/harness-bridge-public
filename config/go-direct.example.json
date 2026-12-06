@@ -1,0 +1,52 @@
+{
+  "version": "hb.config.v1",
+  "mode": "direct",
+  "listen": "127.0.0.1:8080",
+  "state_dir": "/absolute/private/hb-direct",
+  "credentials": [
+    {
+      "id": "frontend-example",
+      "role": "frontend",
+      "token": "REPLACE_WITH_RANDOM_TOKEN_AT_LEAST_32_CHARACTERS"
+    }
+  ],
+  "grants": [
+    {
+      "subject": "frontend-example",
+      "origin": {
+        "frontend": "frontend-example",
+        "platform": "example",
+        "app": "app-example",
+        "tenant": "tenant-example",
+        "chat": "chat-example",
+        "actor": "user-example",
+        "kind": "group"
+      },
+      "target": {
+        "node": "local-example",
+        "provider": "echo-example",
+        "capability": "demo.echo.v1"
+      },
+      "workspace": "project-example"
+    }
+  ],
+  "node": {
+    "id": "local-example",
+    "slots": 2,
+    "workspaces": [
+      {
+        "id": "project-example",
+        "path": "/absolute/authorized/workspace",
+        "resource": "canonical-worktree-example"
+      }
+    ],
+    "providers": [
+      {
+        "kind": "echo",
+        "options": {
+          "id": "echo-example"
+        }
+      }
+    ]
+  }
+}

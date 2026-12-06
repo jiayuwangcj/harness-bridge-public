@@ -1,0 +1,12 @@
+{
+  "kind": "mcp",
+  "options": {
+    "id": "feishu",
+    "read_tools": ["search-user", "get-user", "search-doc", "fetch-doc", "list-docs", "get-comments"],
+    "timeout_seconds": 30,
+    "grants": [{
+      "origin": {"frontend":"feishu-example","platform":"feishu","app":"app-example","tenant":"tenant-example","kind":"p2p","chat":"chat-example","actor":"user-example"},
+      "connection_file": "/config/feishu-mcp-connection.json"
+    }]
+  }
+}

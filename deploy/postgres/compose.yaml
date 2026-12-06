@@ -1,0 +1,53 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:18.6-bookworm
+    user: "999:999"
+    group_add:
+      - "${HB_PG_DATA_GID:-999}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    stop_grace_period: 60s
+    mem_limit: 1g
+    shm_size: 256m
+    environment:
+      POSTGRES_DB: harness_bridge
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/admin_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=peer --data-checksums
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_connections=50
+      - -c
+      - password_encryption=scram-sha-256
+    ports:
+      - "${HB_PG_BIND_ADDRESS:-127.0.0.1}:15432:5432"
+    volumes:
+      # PostgreSQL 18 stores data under /var/lib/postgresql/18/docker.
+      - ./data:/var/lib/postgresql
+      - ./init-app.sh:/docker-entrypoint-initdb.d/10-app.sh:ro
+    secrets:
+      - admin_password
+      - app_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d harness_bridge"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+secrets:
+  admin_password:
+    file: ./secrets/admin_password
+  app_password:
+    file: ./secrets/app_password

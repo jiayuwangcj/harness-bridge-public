@@ -1,0 +1,17 @@
+[Unit]
+Description=Harness Bridge Codex execution node
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/service/harness-bridge/worker-example
+ExecStart=%h/service/harness-bridge/worker-example/bin/hb -config %h/service/harness-bridge/worker-example/config/node.json
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+KillMode=control-group
+UMask=0077
+
+[Install]
+WantedBy=default.target

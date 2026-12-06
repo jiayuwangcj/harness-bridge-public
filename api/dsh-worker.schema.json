@@ -1,0 +1,484 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HB private native DSH stdio hb.dsh.stdio.v1",
+  "description": "Private JSON lines. Run admits host tool schemas; controls and tool calls are independent. Tool requests carry no credentials/identity selectors. Errors never authorize replay.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/run"
+    },
+    {
+      "$ref": "#/$defs/control"
+    },
+    {
+      "$ref": "#/$defs/controlReply"
+    },
+    {
+      "$ref": "#/$defs/observation"
+    },
+    {
+      "$ref": "#/$defs/result"
+    },
+    {
+      "$ref": "#/$defs/error"
+    },
+    {
+      "$ref": "#/$defs/toolCall"
+    },
+    {
+      "$ref": "#/$defs/toolCancel"
+    },
+    {
+      "$ref": "#/$defs/toolResult"
+    },
+    {
+      "$ref": "#/$defs/pluginCommand"
+    },
+    {
+      "$ref": "#/$defs/pluginReply"
+    }
+  ],
+  "$defs": {
+    "version": {
+      "const": "hb.dsh.stdio.v1"
+    },
+    "model": {
+      "type": "object",
+      "required": [
+        "provider",
+        "model"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reasoningEffort": {
+          "type": "string"
+        },
+        "maxTokens": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "method",
+        "session",
+        "task",
+        "workspace",
+        "sessions_root",
+        "key_file",
+        "model",
+        "text",
+        "max_tokens"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "method": {
+          "const": "run"
+        },
+        "session": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workspace": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "sessions_root": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "key_file": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "model": {
+          "$ref": "#/$defs/model"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 393216
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/toolDefinition"
+          }
+        },
+        "plugin_profile": {
+          "type": "string",
+          "pattern": "^/",
+          "description": "Optional host-resolved private plugin profile. Never supplied by chat; absent in reconcile/context workers."
+        }
+      }
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "method",
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "method": {
+          "const": "control"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "cancel",
+            "steer"
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "controlReply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "id",
+        "ok"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "type": {
+          "const": "control"
+        },
+        "id": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "model"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "type": {
+          "const": "model"
+        },
+        "model": {
+          "$ref": "#/$defs/model"
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "type": {
+          "const": "result"
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "text"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "completed",
+                "cancelled",
+                "failed",
+                "unknown"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "textSource": {
+              "enum": [
+                "model",
+                "system"
+              ],
+              "description": "Native adapter classification of assistant text versus program-generated explanation."
+            },
+            "actualModel": {
+              "$ref": "#/$defs/model"
+            },
+            "usage": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "inputTokens",
+                "outputTokens"
+              ],
+              "properties": {
+                "inputTokens": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "outputTokens": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "code"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "type": {
+          "const": "error"
+        },
+        "code": {
+          "enum": [
+            "INVALID_FRAME",
+            "NATIVE_STATE_REQUIRES_REVIEW"
+          ]
+        }
+      }
+    },
+    "toolDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description",
+        "parameters"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object"
+        }
+      }
+    },
+    "toolCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "id",
+        "name",
+        "arguments"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "type": {
+          "const": "tool_call"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "arguments": {}
+      }
+    },
+    "toolCancel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "id"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "type": {
+          "const": "tool_cancel"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "toolResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "method",
+        "id",
+        "value"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "method": {
+          "const": "tool_result"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {},
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "pluginArguments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "list",
+            "search",
+            "install",
+            "enable",
+            "disable",
+            "status",
+            "recover"
+          ]
+        },
+        "operation": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "config": {
+          "type": "object"
+        },
+        "query": {
+          "type": "string"
+        }
+      }
+    },
+    "pluginCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "method",
+        "root",
+        "id",
+        "fingerprint",
+        "arguments"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "method": {
+          "const": "plugins"
+        },
+        "root": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "arguments": {
+          "$ref": "#/$defs/pluginArguments"
+        }
+      }
+    },
+    "pluginReply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "data"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "type": {
+          "const": "plugins"
+        },
+        "data": {}
+      }
+    }
+  }
+}

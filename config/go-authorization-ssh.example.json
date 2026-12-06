@@ -1,0 +1,36 @@
+{
+  "state_dir": "/home/hb-authorizer/service/harness-bridge/authorization/state",
+  "endpoint": "https://hub.example.test",
+  "ca_file": "/home/hb-authorizer/service/harness-bridge/authorization/ca.pem",
+  "token_file": "/home/hb-authorizer/service/harness-bridge/authorization/task-query.token",
+  "web": {
+    "listen": "127.0.0.1:9444",
+    "certificate": "/home/hb-authorizer/service/harness-bridge/authorization/tls.crt",
+    "key": "/home/hb-authorizer/service/harness-bridge/authorization/tls.key",
+    "agent_token_file": "/home/hb-authorizer/service/harness-bridge/authorization/agent.token",
+    "operator": "operator",
+    "operator_token_file": "/home/hb-authorizer/service/harness-bridge/authorization/operator.token"
+  },
+  "scope": {
+    "origin": {
+      "frontend": "feishu-example",
+      "platform": "feishu",
+      "app": "app-example",
+      "tenant": "tenant-example",
+      "kind": "group",
+      "chat": "chat-example",
+      "actor": "user-example"
+    },
+    "workspace": "project-example",
+    "path": "/work/project-example",
+    "node": "worker-example"
+  },
+  "actions": {
+    "mac-sudo-check": {
+      "kind": "sudo",
+      "program": "/usr/bin/id",
+      "args": ["-u"],
+      "worker_alias": "mac-example"
+    }
+  }
+}

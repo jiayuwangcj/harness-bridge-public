@@ -1,0 +1,30 @@
+{
+  "kind": "delegate",
+  "options": {
+    "id": "peers",
+    "endpoint": "http://frontend:8081",
+    "token_file": "/secrets/agent-delegation-token",
+    "allow_insecure_http": true,
+    "timeout_seconds": 130,
+    "grants": [
+      {
+        "origin": {
+          "frontend": "feishu-example",
+          "platform": "feishu",
+          "app": "app-example",
+          "tenant": "tenant-example",
+          "kind": "group",
+          "chat": "chat-example",
+          "thread": "thread-example",
+          "actor": "user-example"
+        },
+        "targets": [
+          {
+            "id": "research",
+            "description": "Host-configured research peer"
+          }
+        ]
+      }
+    ]
+  }
+}

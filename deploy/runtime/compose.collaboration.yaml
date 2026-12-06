@@ -1,0 +1,19 @@
+# Optional: enable only after exact group/thread/peer grants are configured.
+# The gateway stays on the Compose network; no host port is published.
+services:
+  node:
+    volumes:
+      - type: bind
+        source: ./secrets/agent-delegation-token
+        target: /secrets/agent-delegation-token
+        read_only: true
+        bind:
+          create_host_path: false
+  frontend:
+    volumes:
+      - type: bind
+        source: ./secrets/agent-delegation-token
+        target: /secrets/agent-delegation-token
+        read_only: true
+        bind:
+          create_host_path: false

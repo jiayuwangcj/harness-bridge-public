@@ -1,0 +1,27 @@
+{
+  "version": "hb.config.v1",
+  "mode": "frontend",
+  "frontends": [
+    {
+      "kind": "feishu",
+      "options": {
+        "id": "feishu-example",
+        "app_id": "app-example",
+        "bot_open_id": "bot-example",
+        "secret_file": "/absolute/private/feishu-app-secret",
+        "state_dir": "/absolute/private/hb-feishu",
+        "endpoint": "http://127.0.0.1:8080",
+        "token_file": "/absolute/private/feishu-to-hb-token",
+        "routes": [
+          {
+            "origin": {"frontend": "feishu-example", "platform": "feishu", "app": "app-example", "tenant": "tenant-example", "kind": "group", "chat": "chat-example", "thread": "thread-example", "actor": "user-example"},
+            "target": {"node": "node-example", "provider": "dsh-example", "capability": "agent.dsh.turn.v1"},
+            "workspace": "project-example",
+            "session": "session-example",
+            "continuous": true
+          }
+        ]
+      }
+    }
+  ]
+}

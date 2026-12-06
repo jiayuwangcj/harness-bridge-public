@@ -1,0 +1,20 @@
+{
+  "kind": "authorization",
+  "options": {
+    "socket": "/run/hb-authorization/node.sock",
+    "scope": {
+      "origin": {
+        "frontend": "feishu-demo",
+        "platform": "feishu",
+        "app": "app-demo",
+        "tenant": "tenant-demo",
+        "kind": "group",
+        "chat": "group-demo",
+        "actor": "operator-demo"
+      },
+      "workspace": "demo",
+      "path": "/work/demo",
+      "node": "worker-example"
+    }
+  }
+}

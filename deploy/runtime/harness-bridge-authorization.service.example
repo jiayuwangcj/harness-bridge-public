@@ -1,0 +1,14 @@
+[Unit]
+Description=Harness Bridge authorization
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=%h/service/harness-bridge/authorization/config.json
+
+[Service]
+Type=simple
+ExecStart=%h/service/harness-bridge/authorization/bin/hb-authorization -config %h/service/harness-bridge/authorization/config.json serve
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

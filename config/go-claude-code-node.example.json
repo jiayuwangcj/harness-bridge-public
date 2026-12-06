@@ -1,0 +1,33 @@
+{
+  "version": "hb.config.v1",
+  "mode": "node",
+  "state_dir": "/absolute/user/service/harness-bridge/claude/state/node",
+  "hub": {
+    "url": "https://hub.example.invalid:18080",
+    "token_file": "/absolute/private/claude-node-token",
+    "ca_file": "/absolute/private/hub-ca.pem"
+  },
+  "node": {
+    "id": "claude-example",
+    "slots": 1,
+    "workspaces": [
+      {"id": "assistant", "path": "/absolute/authorized/workspace", "resource": "same-physical-worktree-resource-as-other-providers"}
+    ],
+    "providers": [
+      {
+        "kind": "claude-code",
+        "options": {
+          "id": "claude-code-example",
+          "runtime": "native",
+          "node_binary": "/absolute/node",
+          "worker": "/absolute/runtime/dist/src/claude-worker.js",
+          "state_dir": "/absolute/user/service/harness-bridge/claude/state/provider",
+          "key_file": "/absolute/private/deepseek-api-key",
+          "models": ["deepseek-flash[1m]", "deepseek-flash"],
+          "auto_compact_window": 786432,
+          "timeout_seconds": 86400
+        }
+      }
+    ]
+  }
+}

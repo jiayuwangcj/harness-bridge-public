@@ -1,0 +1,16 @@
+{
+  "kind": "cluster",
+  "options": {
+    "origins": [
+      {
+        "frontend": "frontend-example",
+        "platform": "feishu",
+        "app": "app-example",
+        "tenant": "tenant-example",
+        "kind": "p2p",
+        "chat": "chat-example",
+        "actor": "actor-example"
+      }
+    ]
+  }
+}

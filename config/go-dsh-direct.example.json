@@ -1,0 +1,42 @@
+{
+  "version": "hb.config.v1",
+  "mode": "direct",
+  "listen": "127.0.0.1:8080",
+  "state_dir": "/absolute/private/hb-node",
+  "credentials": [
+    {"id": "feishu-example", "role": "frontend", "token": "REPLACE_WITH_RANDOM_TOKEN_AT_LEAST_32_CHARACTERS"}
+  ],
+  "grants": [
+    {
+      "subject": "feishu-example",
+      "origin": {"frontend": "feishu-example", "platform": "feishu", "app": "app-example", "tenant": "tenant-example", "kind": "group", "chat": "chat-example", "thread": "thread-example", "actor": "user-example"},
+      "target": {"node": "node-example", "provider": "dsh-example", "capability": "agent.dsh.turn.v1"},
+      "workspace": "project-example",
+      "session": "session-example"
+    }
+  ],
+  "node": {
+    "id": "node-example",
+    "slots": 2,
+    "workspaces": [
+      {"id": "project-example", "path": "/absolute/authorized/workspace", "resource": "canonical-worktree-example"}
+    ],
+    "pools": [{"id": "deepseek-account-example", "capacity": 2}],
+    "providers": [
+      {
+        "kind": "dsh",
+        "options": {
+          "id": "dsh-example",
+          "node_binary": "node",
+          "worker": "/absolute/harness-bridge/dist/src/dsh-worker.js",
+          "state_dir": "/absolute/private/hb-dsh",
+          "key_file": "/absolute/private/deepseek-api-key",
+          "model": {"provider": "deepseek-official", "model": "deepseek-flash", "reasoningEffort": "high"},
+          "max_tokens": 16384,
+          "timeout_seconds": 900,
+          "resources": [{"id": "deepseek-account-example", "units": 1}]
+        }
+      }
+    ]
+  }
+}
