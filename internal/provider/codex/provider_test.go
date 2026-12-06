@@ -16,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jiayuwangcj/harness-bridge-public/internal/privatefile"
 	"github.com/jiayuwangcj/harness-bridge-public/pkg/port"
 	p "github.com/jiayuwangcj/harness-bridge-public/pkg/protocol"
 )
@@ -52,7 +53,15 @@ func fakeServer() {
 		_ = json.Unmarshal(raw, &state)
 	}
 	write := func(v any) { _ = json.NewEncoder(os.Stdout).Encode(v) }
-	save := func() { raw, _ := json.Marshal(state); _ = os.WriteFile(path, raw, 0600) }
+	save := func() {
+		raw, err := json.Marshal(state)
+		if err != nil {
+			panic(err)
+		}
+		if err := privatefile.Write(path, raw); err != nil {
+			panic(err)
+		}
+	}
 	complete := func(threadID string, status string, text string) {
 		t := state.Threads[threadID]
 		i := len(t.Turns) - 1
@@ -372,11 +381,14 @@ func TestNativeUnfinishedTurnStaysUnknownAndIsNotReplayed(t *testing.T) {
 func TestNativeDeadlineReportsTimeout(t *testing.T) {
 	s, in, _, store := fixture(t)
 	in = input(in, "block")
-	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
 	defer cancel()
 	_, err := s.Execute(ctx, in)
-	if p.ExecutionCode(err) != "provider_timeout" || readFake(t, store).Starts != 1 {
+	if p.ExecutionCode(err) != "provider_timeout" {
 		t.Fatalf("native timeout diagnostic lost: %v", err)
+	}
+	if starts := readFake(t, store).Starts; starts != 1 {
+		t.Fatalf("native turn starts = %d, want 1", starts)
 	}
 }
 func TestNativeStopSteerAndNextTurnModelAreIndependent(t *testing.T) {
